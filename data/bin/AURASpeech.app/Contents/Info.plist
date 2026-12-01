@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>AURASpeech</string>
+    <key>CFBundleIdentifier</key><string>edu.vit.aura.speech</string>
+    <key>CFBundleExecutable</key><string>AURASpeech</string>
+    <key>CFBundleVersion</key><string>1.0</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>LSMinimumSystemVersion</key><string>13.0</string>
+    <key>LSBackgroundOnly</key><true/>
+    <key>LSUIElement</key><true/>
+    <key>NSMicrophoneUsageDescription</key><string>A.U.R.A. uses the microphone only when you click the Orb to speak a voice command locally.</string>
+    <key>NSSpeechRecognitionUsageDescription</key><string>A.U.R.A. uses Apple on-device speech recognition to transcribe your voice commands offline.</string>
+</dict>
+</plist>

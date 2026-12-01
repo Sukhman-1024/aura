@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>AURA</string>
+    <key>CFBundleDisplayName</key>
+    <string>A.U.R.A. 2.0</string>
+    <key>CFBundleIdentifier</key>
+    <string>edu.vit.aura</string>
+    <key>CFBundleVersion</key>
+    <string>2.0.0</string>
+    <key>CFBundleShortVersionString</key>
+    <string>2.0.0</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleSignature</key>
+    <string>????</string>
+    <key>CFBundleExecutable</key>
+    <string>AURA</string>
+    <key>CFBundleIconFile</key>
+    <string>icon.icns</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>13.0</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSDocumentsFolderUsageDescription</key>
+    <string>A.U.R.A. needs access to its data folder and local AI models stored in Documents.</string>
+    <key>NSDesktopFolderUsageDescription</key>
+    <string>A.U.R.A. saves screenshots and opens requested desktop folders when asked.</string>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>A.U.R.A. uses Apple Events to open and quit apps, adjust audio volume, manage Trash, and control system appearance when requested.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>A.U.R.A. uses the microphone only when you click the Orb to speak a voice command.</string>
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>A.U.R.A. uses speech recognition to transcribe voice commands you initiate.</string>
+</dict>
+</plist>

@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A.U.R.A. 2.0 — Adaptive Responsive Assistant</title>
+  <link rel="icon" type="image/png" href="aura-icon.png">
+  <link rel="shortcut icon" href="favicon.ico">
+  <script>
+    (function () {
+      try {
+        var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var sysTheme = sysDark ? 'dark' : 'light';
+        var ovRaw = localStorage.getItem('aura_theme_override');
+        var theme = sysTheme;
+        if (ovRaw) {
+          var ov = JSON.parse(ovRaw);
+          if (ov && ov.osTheme === sysTheme && (ov.theme === 'dark' || ov.theme === 'light')) {
+            theme = ov.theme;
+          } else {
+            localStorage.removeItem('aura_theme_override');
+          }
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Minimalist Executive Header (Centered Brand & Acoustic Orb Centerpiece) -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-wordmark">
+          <img class="brand-heading-icon" src="aura-icon.png" alt="AURA icon" width="30" height="30">
+          <h1 class="brand-title">AURA</h1>
+        </div>
+        <span class="header-brand-divider" aria-hidden="true"></span>
+
+        <!-- 3-Line Value Proposition Box -->
+        <div class="header-tagline-box" aria-label="AURA offline assistant highlights">
+          <div class="header-tagline-line">
+            <svg class="header-tagline-icon" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="2" y1="2" x2="22" y2="22"></line>
+              <path d="M8.5 16.5a5 5 0 0 1 7 0"></path>
+              <path d="M2 8.82a15 15 0 0 1 4.17-2.65"></path>
+              <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"></path>
+              <path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"></path>
+              <path d="M5 13a10 10 0 0 1 5.24-2.76"></path>
+              <circle cx="12" cy="20" r="1"></circle>
+            </svg>
+            <span>No Internet Required</span>
+          </div>
+          <div class="header-tagline-line">
+            <svg class="header-tagline-icon" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <polyline points="9 12 11 14 15 10"></polyline>
+            </svg>
+            <span>100% Private &amp; On-Device</span>
+          </div>
+          <div class="header-tagline-line">
+            <svg class="header-tagline-icon" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l1.9 4.5L18.5 9l-4.6 1.5L12 15l-1.9-4.5L5.5 9l4.6-1.5L12 3z"></path>
+              <path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"></path>
+            </svg>
+            <span>Your Personal Assistant</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Studio Workspace (Balanced Two-Column Studio Layout) -->
+    <main class="workspace-studio">
+      <!-- Left Column: Conversational Stream & Floating Capsule Input -->
+      <section class="chat-column">
+        <div class="chat-header">
+          <div class="chat-title-group">
+            <svg class="header-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span>CONVERSATION</span>
+          </div>
+          <button class="clear-chat-btn" onclick="clearChat()">Clear History</button>
+        </div>
+
+        <div class="chat-feed" id="chatFeed">
+          <!-- Initial Welcome Message -->
+          <div class="message-card message-aura">
+            <div class="msg-avatar">A</div>
+            <div class="msg-content">
+              <div class="msg-header">
+                <span class="msg-name">AURA</span>
+                <span class="msg-time">Ready</span>
+              </div>
+              <div class="msg-text">
+                Welcome. AURA is online and running locally. Type a command or click the microphone to speak.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Integrated Input Deck (Floating Capsule Pill + Bottom Left Voice Controls) -->
+        <div class="input-deck">
+          <div class="input-wrapper">
+            <button type="button" class="input-orb-pill clickable-orb" id="orbWrapper" onclick="toggleSpeechRecognition()" title="Click orb to speak">
+              <div class="canvas-wrapper input-orb-canvas-wrap">
+                <canvas id="orbCanvas" width="92" height="92"></canvas>
+              </div>
+              <div class="orb-details input-orb-details">
+                <div class="orb-status-row">
+                  <span class="status-pulse-dot"></span>
+                  <span class="orb-state-tag" id="orbStateLabel">Ready to Begin</span>
+                </div>
+                <p class="core-hint" id="statusHint">Click orb to speak</p>
+              </div>
+            </button>
+
+            <input type="text" id="commandInput" class="command-input" placeholder="Type a command or speak..." autocomplete="off">
+
+            <button class="send-btn" id="sendBtn" onclick="submitCommand()" title="Send command">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Bottom Left Controls (Volume Controls -> Feature 4 Notes -> Dark/Light Switcher) -->
+          <div class="input-subdeck">
+            <div class="bottom-voice-controls">
+              <!-- 1. Unified Volume Mute + Voice Profile Control -->
+              <div class="voice-unified-control" id="voiceUnifiedControl">
+                <button type="button" class="voice-mute-toggle" id="voiceMuteBtn" onclick="toggleVoiceOutput()" title="Toggle voice audio on/off">
+                  <span id="voiceMuteIcon">🔊</span>
+                  <span id="voiceMuteLabel">Voice On</span>
+                </button>
+                <span class="voice-control-sep" aria-hidden="true"></span>
+                <select id="voiceSelect" class="voice-select" aria-label="Select AURA voice profile" title="Select voice profile">
+                  <option value="standard_us">Aurora · Natural US (Standard)</option>
+                  <option value="uk_female">Clara · Natural UK (Female)</option>
+                  <option value="uk_male">Arthur · Studio UK (Male)</option>
+                  <option value="in_siri">Aman · Natural India (Siri)</option>
+                </select>
+              </div>
+
+              <!-- 2. Feature 4: Offline Files / Attach Files Button -->
+              <button type="button" class="notes-trigger-btn" id="openNotesBrainBtn" onclick="openNotesModal()" title="Attach files (PDF, Docs, Spreadsheets, Slides, Images, Code)" aria-label="Add Files">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+                <span>Add Files</span>
+                <span class="notes-count-pill" id="notesCountPill" style="display:none;">0</span>
+              </button>
+
+              <!-- 3. Dark / Light Theme Switcher Button -->
+              <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleThemeMode()" title="Switch Dark / Light mode" aria-label="Switch Dark or Light mode">
+                <svg id="themeIconSun" class="theme-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                </svg>
+                <svg id="themeIconMoon" class="theme-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: 4 Equal Modular Boxes (Top Placeholder, Cognitive Reset, Screen Time, Pomodoro Hub) -->
+      <aside class="sidebar-column">
+        <!-- 1. Top Empty Box (Reserved) -->
+        <div class="sidebar-card sidebar-placeholder-card" id="topPlaceholderCard" aria-label="Empty sidebar slot"></div>
+
+        <!-- 2. Compact Cognitive Reset -->
+        <button type="button" class="restart-trigger-card" id="openRestartStudioBtn" onclick="openRestartStudio()">
+          <div class="restart-trigger-top">
+            <span class="restart-kicker">✦ COGNITIVE RESET</span>
+            <span class="restart-pulse-badge">2-Min Boost</span>
+          </div>
+
+          <div class="restart-body">
+            <div class="restart-headline">Bored or feel tired?</div>
+            <p class="restart-copy">Take a 2-minute tactical puzzle, flow canvas, or logic grid.</p>
+          </div>
+
+          <div class="restart-cta-bar"><span>↻</span><span>Launch Reset Studio →</span></div>
+        </button>
+
+        <!-- 3. Merged Bottom Hub: Screen Time, Focus/Timers, Modes & Daily Briefing -->
+        <div class="sidebar-card status-card" id="statusHubCard">
+          <!-- Screen Time Summary (Click to view per-app details list) -->
+          <div class="status-section screentime-section screentime-clickable" id="screenTimeSection" role="button" tabindex="0" onclick="openScreenTimeModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openScreenTimeModal();}" title="Click to view detailed per-app screen time list">
+            <div class="sidebar-card-header">
+              <span class="sidebar-card-title screentime-title-accent"><span class="st-dot" id="stStatusDot">●</span> SCREEN TIME <span class="st-expand-chevron" aria-hidden="true">›</span></span>
+              <span class="badge st-status-badge" id="stStatusBadge">ACTIVE</span>
+            </div>
+
+            <div class="st-hero-row">
+              <div class="st-timer-col">
+                <div class="st-total-display" id="stTotalDisplay">00:00:00</div>
+              </div>
+              <div class="st-metrics-pills">
+                <div class="st-pill" title="Longest uninterrupted active streak today">
+                  <span class="st-pill-val" id="stStreakVal">0m</span>
+                  <span class="st-pill-lbl">Streak</span>
+                </div>
+                <div class="st-pill" title="App switches today">
+                  <span class="st-pill-val" id="stSwitchesVal">0</span>
+                  <span class="st-pill-lbl">Switch</span>
+                </div>
+                <div class="st-pill" title="AFK / idle time excluded today">
+                  <span class="st-pill-val" id="stIdleVal">0m</span>
+                  <span class="st-pill-lbl">Idle</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sidebar-divider"></div>
+
+          <!-- Unified Session & Active Timers Sub-section -->
+          <div class="status-section">
+            <div class="sidebar-card-header">
+              <span class="sidebar-card-title pomo-title-accent"><span class="pomo-dot">●</span> TIMERS</span>
+              <div style="display:flex; align-items:center; gap:5px;">
+                <span class="badge pomo-badge" id="pomoPhaseBadge">IDLE</span>
+                <button class="clear-timers-btn" id="clearAllTimersBtn" onclick="clearAllTimers()" style="display:none;" title="Clear active timers">Clear Timers</button>
+              </div>
+            </div>
+            <div class="pomo-box" id="pomoBody">
+              <div class="pomo-inline-row">
+                <div class="pomo-readout">
+                  <div class="pomo-timer-display" id="pomoTimeRemaining">00:00</div>
+                  <div class="pomo-meta" id="pomoMeta">No active session or timer</div>
+                </div>
+                <div class="pomo-actions-row" id="pomoActionsRow">
+                  <button class="pomo-start-btn" id="startPomo25Btn" onclick="startFocusSession(25)" title="Start 25-minute Pomodoro session">25m</button>
+                  <button class="pomo-start-btn" id="startPomo50Btn" onclick="startFocusSession(50)" title="Start 50-minute deep Pomodoro session">50m</button>
+                  <button class="pomo-cancel-btn" id="cancelPomoBtn" onclick="cancelActiveFocusOrTimer()" style="display:none;">Stop</button>
+                </div>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill pomo-progress-fill" id="pomoProgress" style="width: 0%"></div>
+              </div>
+              <div id="timersList" class="timers-inline-chips" style="display:none;"></div>
+            </div>
+          </div>
+
+          <div class="sidebar-divider"></div>
+
+          <!-- Quick Modes (Study & Coding) -->
+          <div class="status-section">
+            <div class="sidebar-card-header">
+              <span class="sidebar-card-title modes-title-accent">MODES</span>
+              <span class="mini-badge">Presets</span>
+            </div>
+            <div class="routines-grid">
+              <!-- Study Mode -->
+              <div class="routine-tile" id="cardStudy">
+                <div class="routine-tile-header">
+                  <span class="routine-name"><span class="routine-glyph">◈</span> Study</span>
+                  <span class="routine-spec">50m · Vol 30%</span>
+                </div>
+                <div class="routine-controls">
+                  <button class="routine-btn activate-btn" id="btnStartStudy" onclick="triggerRoutine('study_mode')">Start</button>
+                  <button class="routine-btn cancel-btn" id="btnCancelStudy" style="display:none;" onclick="cancelRoutine('study_mode')">End</button>
+                </div>
+              </div>
+
+              <!-- Coding Mode -->
+              <div class="routine-tile" id="cardCoding">
+                <div class="routine-tile-header">
+                  <span class="routine-name"><span class="routine-glyph">⌘</span> Coding</span>
+                  <span class="routine-spec">45m · Terminal</span>
+                </div>
+                <div class="routine-controls">
+                  <button class="routine-btn activate-btn" id="btnStartCoding" onclick="triggerRoutine('coding_mode')">Start</button>
+                  <button class="routine-btn cancel-btn" id="btnCancelCoding" style="display:none;" onclick="cancelRoutine('coding_mode')">End</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sidebar-divider"></div>
+
+          <!-- Daily Headlines -->
+          <div class="status-section briefing-section">
+            <button type="button" class="daily-headlines-btn" id="openNewsBtn" onclick="openBriefingModal()" title="View Latest Global Top 5 Daily Headlines">
+              ✦ Daily Headlines
+            </button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Cognitive Restart Studio Modal Overlay -->
+  <div class="restart-modal-backdrop" id="restartStudioModal" style="display:none;" aria-hidden="true">
+    <div class="restart-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="restartModalHeading">
+      <!-- View 1: Three-Option Chooser (Left: Chess, Middle: Creative Reset, Right: Sudoku) -->
+      <div class="restart-chooser-view" id="restartChooserView">
+        <div class="restart-modal-header">
+          <div>
+            <h2 class="restart-modal-title" id="restartModalHeading">Pick your 2-minute reset</h2>
+          </div>
+          <button type="button" class="restart-close-btn" onclick="closeRestartStudio()" title="Close studio (Esc)">✕ Close</button>
+        </div>
+
+        <div class="restart-three-grid">
+          <!-- LEFT OPTION: Random Chess Puzzle -->
+          <div class="restart-option-card" onclick="selectRestartActivity('chess')">
+            <div class="option-card-meta">
+              <span class="option-slot-badge">LEFT · STRATEGY</span>
+              <span class="option-time-tag">1–2 min</span>
+            </div>
+            <div class="option-visual option-chess-visual" aria-hidden="true">
+              <span class="visual-glyph">♞</span>
+            </div>
+            <h3 class="option-title">Random Chess Puzzle</h3>
+            <div class="option-cta">Play Chess Puzzle →</div>
+          </div>
+
+          <!-- MIDDLE OPTION: Creative Neuro-Flow & Panoramic Breath Reset -->
+          <div class="restart-option-card restart-option-featured" onclick="selectRestartActivity('creative')">
+            <div class="option-card-meta">
+              <span class="option-slot-badge option-badge-featured">MIDDLE · CREATIVE RESET</span>
+              <span class="option-time-tag">60 sec</span>
+            </div>
+            <div class="option-visual option-creative-visual" aria-hidden="true">
+              <div class="mini-constellation-ring">
+                <span class="visual-glyph">✦</span>
+              </div>
+            </div>
+            <h3 class="option-title">Constellation Drift &amp; Breath Reset</h3>
+            <div class="option-cta option-cta-primary">Start Creative Reset →</div>
+          </div>
+
+          <!-- RIGHT OPTION: Random Sudoku -->
+          <div class="restart-option-card" onclick="selectRestartActivity('sudoku')">
+            <div class="option-card-meta">
+              <span class="option-slot-badge">RIGHT · PURE LOGIC</span>
+              <span class="option-time-tag">2–5 min</span>
+            </div>
+            <div class="option-visual option-sudoku-visual" aria-hidden="true">
+              <div class="mini-sudoku-icon">
+                <span>5</span><span>·</span><span>3</span>
+                <span>·</span><span>7</span><span>·</span>
+                <span>9</span><span>·</span><span>1</span>
+              </div>
+            </div>
+            <h3 class="option-title">Random Sudoku Game</h3>
+            <div class="option-cta">Play Random Sudoku →</div>
+          </div>
+        </div>
+
+        <!-- Warm Cozy Nature & Sunset Sanctuary Feature Card -->
+        <div class="restart-calm-banner" onclick="selectRestartActivity('imagery')">
+          <div class="calm-banner-content">
+            <div class="calm-banner-badge">✦ VISUAL SANCTUARY · WARM &amp; COZY NATURE</div>
+            <h3 class="calm-banner-title">Warm Cozy Nature &amp; Sunset Sanctuary</h3>
+          </div>
+          <div class="calm-banner-right">
+            <div class="calm-banner-previews">
+              <img src="calm_scenes/thumb_sunlit_forest.jpg" alt="Sunlit Forest" class="calm-banner-thumb">
+              <img src="calm_scenes/thumb_sunset_lake.jpg" alt="Sunset Lake" class="calm-banner-thumb">
+              <img src="calm_scenes/thumb_meadow_sunrise.jpg" alt="Meadow Sunrise" class="calm-banner-thumb">
+              <img src="calm_scenes/thumb_lavender_hills.jpg" alt="Lavender Hills" class="calm-banner-thumb">
+              <img src="calm_scenes/thumb_autumn_canopy.jpg" alt="Autumn Canopy" class="calm-banner-thumb">
+            </div>
+            <div class="studio-btn studio-btn-primary calm-banner-btn">
+              View Calming Scenes ✦
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- View 2: Interactive Activity Workspace -->
+      <div class="restart-activity-view" id="restartActivityView" style="display:none;">
+        <div class="activity-topbar">
+          <button type="button" class="activity-back-btn" onclick="backToRestartChooser()">← Reset via Other Ways</button>
+          <div class="activity-topbar-center">
+            <span class="activity-title-badge" id="activityTitleBadge">ACTIVITY</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button type="button" class="restart-close-btn" onclick="closeRestartStudio()">✕ Back to Work</button>
+          </div>
+        </div>
+
+        <!-- 1. CHESS PUZZLE WORKSPACE -->
+        <div class="activity-panel" id="chessWorkspace" style="display:none;">
+          <div class="chess-layout">
+            <div class="chess-board-shell">
+              <div class="chess-board" id="chessBoard"></div>
+            </div>
+            <div class="chess-sidebar">
+              <div class="chess-info-card">
+                <div class="chess-meta-row">
+                  <span class="chess-badge" id="chessPuzzleCategory">MATE IN 1</span>
+                  <span class="chess-streak" id="chessStreakLabel">Solved: 0</span>
+                </div>
+                <h3 class="chess-puzzle-name" id="chessPuzzleTitle">Loading Puzzle...</h3>
+                <div class="chess-turn-pill" id="chessTurnBanner">White to Move</div>
+                <p class="chess-status-msg" id="chessFeedback">Click a piece to see legal moves and find the mating sequence.</p>
+              </div>
+              <div class="chess-controls-grid">
+                <button type="button" class="studio-btn studio-btn-secondary" onclick="chessShowHint()">💡 Hint</button>
+                <button type="button" class="studio-btn studio-btn-secondary" onclick="chessResetCurrent()">↺ Retry</button>
+                <button type="button" class="studio-btn studio-btn-primary" onclick="chessLoadRandom(true)">🎲 Next Random Puzzle</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. CREATIVE FOCUS RESET WORKSPACE (MIDDLE) -->
+        <div class="activity-panel" id="creativeWorkspace" style="display:none;">
+          <div class="creative-studio-shell">
+            <canvas id="creativeFlowCanvas"></canvas>
+            <div class="creative-overlay-hud">
+              <div class="creative-top-pills">
+                <span class="creative-timer-pill" id="creativeTimerLabel">60s Reset</span>
+                <button type="button" class="studio-btn studio-btn-secondary studio-btn-sm" id="creativeSoundBtn" onclick="toggleCreativeAudio()">🔈 432Hz Calm Hum: Off</button>
+                <button type="button" class="studio-btn studio-btn-secondary studio-btn-sm" onclick="clearCreativeCanvas()">Clear Trails</button>
+              </div>
+
+              <div class="creative-breath-center" id="creativeBreathGuide" onclick="toggleCreativePause()">
+                <div class="breath-outer-ring" id="breathRingVisual">
+                  <div class="breath-inner-core">
+                    <span class="breath-phase-text" id="breathPhaseLabel">Inhale</span>
+                    <span class="breath-count-text" id="breathCountLabel">4</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="creative-bottom-bar">
+                <div class="mind-spark-box">
+                  <span class="mind-spark-kicker">FOCUS RESET PROMPT:</span>
+                  <span class="mind-spark-text" id="mindSparkPrompt">Move cursor gently to weave starlight. Drop your shoulders &amp; soften your gaze across the whole screen.</span>
+                </div>
+                <button type="button" class="studio-btn studio-btn-secondary studio-btn-sm" onclick="nextMindSpark()">✦ New Spark</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. RANDOM SUDOKU WORKSPACE -->
+        <div class="activity-panel" id="sudokuWorkspace" style="display:none;">
+          <div class="sudoku-layout">
+            <div class="sudoku-board-shell">
+              <div class="sudoku-grid" id="sudokuGrid"></div>
+            </div>
+            <div class="sudoku-sidebar">
+              <div class="sudoku-info-card">
+                <div class="chess-meta-row">
+                  <span class="chess-badge" id="sudokuDiffBadge">QUICK RESET</span>
+                  <span class="chess-streak" id="sudokuTimerDisplay">00:00</span>
+                </div>
+                <p class="chess-status-msg" id="sudokuFeedback">Select any blank cell and type 1–9 or use the pad below.</p>
+                <div class="sudoku-diff-row">
+                  <button type="button" class="diff-chip active" data-diff="quick" onclick="sudokuNewGame('quick', this)">Quick</button>
+                  <button type="button" class="diff-chip" data-diff="medium" onclick="sudokuNewGame('medium', this)">Standard</button>
+                  <button type="button" class="diff-chip" data-diff="hard" onclick="sudokuNewGame('hard', this)">Sharp</button>
+                </div>
+              </div>
+
+              <div class="sudoku-numpad">
+                <button type="button" class="num-btn" onclick="sudokuInputNumber(1)">1</button>
+                <button type="button" class="num-btn" onclick="sudokuInputNumber(2)">2</button>
+                <button type="button" class="num-btn" onclick="sudokuInputNumber(3)">3</button>
+                <button type="button" class="num-btn" onclick="sudokuInputNumber(4)">4</button>
+                <button type="button" class="num-btn" onclick="sudokuInputNumber(5)">5</button>
+                <button type="button" class="num-btn" onclick="sudokuInputNumber(6)">6</button>
+                <button type="button" class="num-btn" onclick="sudokuInputNumber(7)">7</button>
+                <button type="button" class="num-btn" onclick="sudokuInputNumber(8)">8</button>
+                <button type="button" class="num-btn" onclick="sudokuInputNumber(9)">9</button>
+                <button type="button" class="num-btn num-btn-wide" onclick="sudokuInputNumber(0)">⌫ Erase</button>
+              </div>
+
+              <div class="chess-controls-grid">
+                <button type="button" class="studio-btn studio-btn-secondary" onclick="sudokuGiveHint()">💡 Hint</button>
+                <button type="button" class="studio-btn studio-btn-secondary" onclick="sudokuCheckBoard()">✓ Check Errors</button>
+                <button type="button" class="studio-btn studio-btn-primary" onclick="sudokuNewGame()">🎲 New Random Grid</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. WARM COZY NATURE & SUNSET SANCTUARY WORKSPACE -->
+        <div class="activity-panel" id="imageryWorkspace" style="display:none;">
+          <div class="imagery-workspace-shell">
+            <div class="imagery-stage" id="imageryStage">
+              <img id="imageryMainPhoto" class="imagery-main-photo" src="calm_scenes/sunlit_forest.jpg" alt="Calming Scene">
+              <div class="imagery-overlay-vignette"></div>
+
+              <!-- Top Scene Info Pill -->
+              <div class="imagery-hud-top">
+                <span class="imagery-category-pill" id="imageryCategory">NATURE · WARM GREENERY</span>
+                <span class="imagery-counter-pill" id="imageryCounter">1 / 7</span>
+              </div>
+
+              <!-- Floating Breathing Pacer -->
+              <div class="imagery-breath-pill" id="imageryBreathGuide">
+                <span class="breath-dot"></span>
+                <span id="imageryBreathLabel">Soft Inhale... Let your gaze widen</span>
+              </div>
+
+              <!-- Bottom Bar HUD -->
+              <div class="imagery-hud-bottom">
+                <div class="imagery-controls-cluster">
+                  <button type="button" class="imagery-nav-btn" onclick="imageryPrevScene()" title="Previous Scene (← Left Arrow)">◀</button>
+                  <button type="button" class="imagery-toggle-btn" id="imageryAutoBtn" onclick="imageryToggleAutoplay()" title="Autoplay / Pause scenes">❚❚ Pause</button>
+                  <button type="button" class="imagery-nav-btn" onclick="imageryNextScene()" title="Next Scene (→ Right Arrow)">▶</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Horizontal Thumbnails Strip -->
+            <div class="imagery-thumbnails-strip" id="imageryThumbsStrip"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feature 4: Simple File Upload Modal -->
+  <div class="restart-modal-backdrop" id="notesBrainModal" style="display:none;" aria-hidden="true">
+    <div class="restart-modal-dialog feature-modal-dialog upload-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="notesModalHeading">
+      <div class="restart-modal-header">
+        <h2 class="restart-modal-title" id="notesModalHeading">Attach Files</h2>
+        <button type="button" class="restart-close-btn" onclick="closeNotesModal()" title="Close (Esc)">✕ Close</button>
+      </div>
+
+      <div class="notes-dropzone upload-dropzone-blank" id="notesDropzone" onclick="document.getElementById('notesFileInput').click()">
+        <input type="file" id="notesFileInput" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.heic,.heif,.bmp,.tiff,.tif,.gif,.docx,.doc,.rtf,.odt,.xlsx,.xlsm,.xltx,.csv,.tsv,.pptx,.pptm,.txt,.md,.markdown,.json,.py,.js,.ts,.jsx,.tsx,.html,.htm,.css,.sql,.log,.yaml,.yml,.xml,.sh" style="display:none;">
+        <span class="notes-drop-meta" id="notesUploadStatus">Click to select PDF, Image, Word, Excel, Slides, or Text files</span>
+      </div>
+
+      <div class="upload-actions-row">
+        <div class="notes-docs-chips" id="notesDocsList"></div>
+        <div class="upload-btn-group">
+          <button type="button" class="studio-btn studio-btn-secondary studio-btn-sm" id="clearNotesBtn" onclick="clearAllNotes()" style="display:none;">Clear</button>
+          <button type="button" class="studio-btn studio-btn-primary" id="notesUploadBtn" onclick="uploadSelectedNotes()">Upload</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Top 5 News Modal -->
+  <div class="restart-modal-backdrop" id="briefingModal" style="display:none;" aria-hidden="true">
+    <div class="restart-modal-dialog feature-modal-dialog news-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="briefingModalHeading">
+      <div class="restart-modal-header">
+        <div>
+          <h2 class="restart-modal-title" id="briefingModalHeading">Top 5 Daily News</h2>
+          <p class="restart-modal-desc" id="briefingNewsFeedTitle">Latest top headlines — click any story to read</p>
+        </div>
+        <div class="briefing-panel-btns">
+          <button type="button" class="studio-btn studio-btn-secondary studio-btn-sm" onclick="refreshDailyNews()">↻ Refresh</button>
+          <button type="button" class="studio-btn studio-btn-primary studio-btn-sm" onclick="speakNewsOnly()">🔊 Read Top 5</button>
+          <button type="button" class="restart-close-btn" onclick="closeBriefingModal()" title="Close News (Esc)">✕ Close</button>
+        </div>
+      </div>
+
+      <div class="briefing-news-list" id="briefingNewsList">
+        <div class="empty-state">Fetching latest daily top 5 headlines...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Screen Time Details Modal -->
+  <div class="restart-modal-backdrop" id="screenTimeModal" style="display:none;" aria-hidden="true">
+    <div class="restart-modal-dialog feature-modal-dialog st-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="stModalHeading">
+      <div class="restart-modal-header">
+        <div>
+          <h2 class="restart-modal-title" id="stModalHeading">Screen Time · App Breakdown</h2>
+          <p class="restart-modal-desc" id="stModalSubtitle">Per-app foreground duration tracked locally today</p>
+        </div>
+        <div class="briefing-panel-btns">
+          <button type="button" class="studio-btn studio-btn-primary studio-btn-sm" onclick="speakScreenTimeReport()">🔊 Speak Report</button>
+          <button type="button" class="restart-close-btn" onclick="closeScreenTimeModal()" title="Close Screen Time list (Esc)">✕ Close</button>
+        </div>
+      </div>
+
+      <div class="briefing-stats-grid">
+        <div class="briefing-stat-cell"><span class="b-stat-val" id="stModalActive">00:00:00</span><span class="b-stat-lbl">Active Time</span></div>
+        <div class="briefing-stat-cell"><span class="b-stat-val" id="stModalStreak">0m</span><span class="b-stat-lbl">Best Streak</span></div>
+        <div class="briefing-stat-cell"><span class="b-stat-val" id="stModalSwitches">0</span><span class="b-stat-lbl">Switches</span></div>
+        <div class="briefing-stat-cell"><span class="b-stat-val" id="stModalIdle">0m</span><span class="b-stat-lbl">Idle Time</span></div>
+      </div>
+
+      <div class="st-modal-list" id="stModalAppsList">
+        <div class="empty-state">Collecting foreground usage...</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="reset_studio.js"></script>
+</body>
+</html>
